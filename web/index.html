@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network shift handover</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1>Network shift handover</h1>
+  <p id="window">Loading…</p>
+</header>
+<main>
+  <section id="tiles" class="tiles"></section>
+
+  <section class="panel">
+    <div class="head"><h2>Traffic per 5 minutes</h2><span class="hint">Hover for values. Red bars below: cells down.</span></div>
+    <canvas id="traffic" height="190"></canvas>
+  </section>
+
+  <section class="panel">
+    <div class="head">
+      <h2>All cells over time</h2>
+      <div class="controls">
+        <div class="seg" id="mode">
+          <button data-mode="state" class="on">Status</button>
+          <button data-mode="volume">Traffic</button>
+        </div>
+        <select id="vendor"><option value="">All vendors</option></select>
+        <input id="search" type="search" placeholder="Site or cell, e.g. MH4471">
+        <select id="only">
+          <option value="">All cells</option>
+          <option value="incident">With incidents</option>
+          <option value="sleeping">Sleeping suspects</option>
+        </select>
+        <select id="zoom">
+          <option value="all">Whole window</option>
+          <option value="day1">First 24 h</option>
+          <option value="day2">Last 24 h</option>
+        </select>
+      </div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div id="mapwrap"><canvas id="map"></canvas></div>
+    <p class="hint">One row per cell, grouped by site. Click a row to see that cell.</p>
+  </section>
+
+  <section class="panel">
+    <div class="head">
+      <h2>Incidents</h2>
+      <div class="seg" id="kind">
+        <button data-kind="all" class="on">All</button>
+        <button data-kind="unplanned">Unplanned</button>
+        <button data-kind="planned">Planned</button>
+      </div>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th data-sort="site">Site</th><th data-sort="start">Start (UTC)</th>
+          <th data-sort="end">End (UTC)</th><th data-sort="minutes">Minutes</th>
+          <th data-sort="ncells">Cells</th><th data-sort="planned">Type</th>
+        </tr></thead>
+        <tbody id="incidents"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="head"><h2>Sleeping-cell suspects</h2><span class="hint">Available, but no traffic when there normally is.</span></div>
+    <div id="suspects" class="cards"></div>
+  </section>
+</main>
+
+<dialog id="detail">
+  <div class="head"><h2 id="d-title"></h2><button id="d-close">Close</button></div>
+  <p id="d-meta"></p>
+  <h3>Traffic: this cell against the same time one day earlier</h3>
+  <canvas id="d-chart" height="220"></canvas>
+  <p class="hint">Solid: actual. Dashed: 24 hours earlier. Red bands: down. Amber band: suspected asleep.</p>
+</dialog>
+<div id="tip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
