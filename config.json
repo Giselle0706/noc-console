@@ -1,0 +1,33 @@
+{
+  "_comment": "Edit this file when your data uses other names. Each list is tried in order.",
+  "handover_ref": "NOC-4856",
+  "files": {
+    "kpi": "kpi_5min.csv",
+    "cells": ["cells.csv", "inventory.csv", "cell_inventory.csv"],
+    "maintenance": ["maintenance.csv", "maintenance_windows.csv"]
+  },
+  "columns": {
+    "cell": ["cell_id", "cell"],
+    "time": ["interval_start", "timestamp", "ts", "interval", "time"],
+    "seq": ["ingest_seq"],
+    "avail": ["avail_sec"],
+    "bytes": ["dl_bytes_total"],
+    "prb": ["prb_util", "prb_dl_pct", "prb_utilisation", "prb_util_pct", "prb"],
+    "users": ["rrc_conn"],
+    "decommissioned_at": ["decommissioned_at"],
+    "site": ["site_id", "site"],
+    "vendor": ["vendor"],
+    "status": ["status", "state"],
+    "window_start": ["start_ist", "start", "start_time", "window_start"],
+    "window_end": ["end_ist", "end", "end_time", "window_end"]
+  },
+  "naive_time_offset_minutes": { "kpi": 0, "maintenance": 330 },
+  "prb_ratio_vendors": ["CHARLIE"],
+  "allowed_lateness_minutes": 120,
+  "sleeping": {
+    "min_normal_bytes": 5000000,
+    "quiet_fraction": 0.02,
+    "min_intervals": 12,
+    "baseline_half_window": 2
+  }
+}
