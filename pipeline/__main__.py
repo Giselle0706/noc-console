@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from .config import load_config
+from .late import run_late
 from .run import run
 
 
@@ -13,13 +14,20 @@ def main():
     parser.add_argument("--out", default="out/results.json")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--config", default=None)
+    parser.add_argument("--late", default=None,
+                        help="apply a file of late rows to the last full run")
     args = parser.parse_args()
     if args.workers < 1:
         parser.error("--workers must be at least 1")
 
     config = load_config(args.config)
-    results = {"handover_ref": config["handover_ref"], **run(args.data, config, args.workers)}
     out = Path(args.out)
+    state = out.with_name("state.pkl")
+    if args.late:
+        processed = run_late(args.data, args.late, config, state)
+    else:
+        processed = run(args.data, config, args.workers, state)
+    results = {"handover_ref": config["handover_ref"], **processed}
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(results, f, separators=(",", ":"))

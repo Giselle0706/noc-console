@@ -3,7 +3,7 @@ from .config import site_of
 from .worker import DOWN
 
 
-def down_runs(series, min_length=2):
+def down_runs(series, min_length=3):
     """Runs of consecutive down slots as (start, end), end exclusive.
 
     A missing slot is not down, so it breaks a run (R4).
@@ -22,11 +22,11 @@ def down_runs(series, min_length=2):
     return runs
 
 
-def merge_by_site(cell_series):
+def merge_by_site(cell_series, min_length=3):
     """R5: incidents on one site that overlap in time become one."""
     by_site = {}
     for cell_id, series in cell_series.items():
-        for start, end in down_runs(series):
+        for start, end in down_runs(series, min_length):
             by_site.setdefault(site_of(cell_id), []).append((start, end, cell_id))
 
     incidents = []

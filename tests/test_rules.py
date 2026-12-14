@@ -1,6 +1,7 @@
 """python -m unittest"""
 import unittest
 
+from pipeline.late import merge_rows
 from pipeline.rules import down_runs, is_planned, merge_by_site
 from pipeline.run import normalise_prb
 from pipeline.sleeping import find_sleeping
@@ -49,19 +50,34 @@ class Traffic(unittest.TestCase):
         self.assertEqual(stats["too_late"], 0)
 
 
+class Late(unittest.TestCase):
+    def test_gap_is_filled_and_traffic_recalculated(self):
+        series, stats = process([row(1, 0, 100), row(3, 2, 300)])
+        merge_rows({"S1-1": series}, [row(9, 1, 150)], COLS, stats)
+        self.assertEqual([series[s][1] for s in (0, 1, 2)], [0, 50, 150])
+
+    def test_late_row_replaces_only_with_higher_ingest_seq(self):
+        series, stats = process([row(5, 0, 0), row(6, 1, 70)])
+        merge_rows({"S1-1": series}, [row(2, 1, 40)], COLS, stats)
+        self.assertEqual(series[1][1], 70)
+        merge_rows({"S1-1": series}, [row(8, 1, 90)], COLS, stats)
+        self.assertEqual(series[1][1], 90)
+
+
 class Incidents(unittest.TestCase):
-    def test_single_down_slot_is_not_an_incident(self):
-        self.assertEqual(down_runs(marks(5)), [])
+    def test_two_down_slots_are_not_an_incident(self):
+        self.assertEqual(down_runs(marks(5, 6)), [])
+        self.assertEqual(down_runs(marks(5, 6, 7)), [(5, 8)])
 
     def test_missing_slot_breaks_a_run(self):
         self.assertEqual(down_runs(marks(5, 7)), [])
 
     def test_overlap_on_a_site_counts_once(self):
-        found = merge_by_site({"S1-1": marks(1, 2, 3), "S1-2": marks(3, 4), "S2-1": marks(1, 2)})
+        found = merge_by_site({"S1-1": marks(1, 2, 3), "S1-2": marks(3, 4, 5), "S2-1": marks(1, 2, 3)})
         self.assertEqual(len(found), 2)
 
     def test_back_to_back_runs_do_not_overlap(self):
-        found = merge_by_site({"S1-1": marks(1, 2), "S1-2": marks(3, 4)})
+        found = merge_by_site({"S1-1": marks(1, 2, 3), "S1-2": marks(4, 5, 6)})
         self.assertEqual(len(found), 2)
 
     def test_planned_needs_to_be_fully_inside(self):

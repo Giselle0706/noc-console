@@ -24,6 +24,7 @@
   "naive_time_offset_minutes": { "kpi": 0, "maintenance": 330 },
   "prb_ratio_vendors": ["CHARLIE"],
   "allowed_lateness_minutes": 120,
+  "min_down_intervals": 3,
   "sleeping": {
     "min_normal_bytes": 5000000,
     "quiet_fraction": 0.02,

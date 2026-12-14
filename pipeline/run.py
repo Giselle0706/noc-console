@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 
 from .config import INTERVAL, find_column, iso, parse_time, site_of
+from .late import save_state
 from .rules import is_planned, merge_by_site
 from .sleeping import find_sleeping
 from .worker import DOWN, MISSING, UP, worker_main
@@ -199,7 +200,7 @@ def build_results(series, stats, inventory, windows, config):
                       "state": "".join(state), "volume": volume, "prb": prb})
 
     incidents = []
-    for n, inc in enumerate(merge_by_site(series), 1):
+    for n, inc in enumerate(merge_by_site(series, config["min_down_intervals"]), 1):
         incidents.append({
             "id": n, "site": inc["site"], "cells": sorted(inc["cells"]),
             "start": iso(inc["start"] * INTERVAL), "end": iso(inc["end"] * INTERVAL),
@@ -238,13 +239,16 @@ def build_results(series, stats, inventory, windows, config):
             "traffic": {"bytes": bytes_by_slot, "down_cells": down_by_slot}}
 
 
-def run(data_dir, config, workers):
+def run(data_dir, config, workers, state_path=None):
     folder = Path(data_dir)
     kpi = folder / config["files"]["kpi"]
     if not kpi.exists():
         raise SystemExit(f"{kpi} not found.")
     started = time.perf_counter()
     series, stats = stream(kpi, config, workers)
+    read_seconds = time.perf_counter() - started
+    if state_path:                               # before PRB units are converted
+        save_state(state_path, series, stats, workers, int(stats["rows"] / read_seconds))
     inventory, windows, warnings = load_side_files(folder, config)
     warnings += normalise_prb(series, inventory, config.get("prb_ratio_vendors", []))
     results = build_results(series, stats, inventory, windows, config)

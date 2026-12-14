@@ -18,7 +18,7 @@ class Cell:
         self.newest = -1          # newest slot seen for this cell
         self.done_upto = -1       # every slot <= this is finalised
         self.last_counter = None
-        self.series = {}          # slot -> (state, bytes, prb, avail, users)
+        self.series = {}          # slot -> (state, bytes, prb, avail, users, counter, seq)
 
 
 class Processor:
@@ -77,7 +77,7 @@ class Processor:
         if upto <= cell.done_upto:
             return
         for slot in sorted(s for s in cell.pending if s <= upto):
-            _, avail, counter, prb, users = cell.pending.pop(slot)
+            seq, avail, counter, prb, users = cell.pending.pop(slot)
             volume = 0
             if counter is not None:             # R3: running counter
                 last = cell.last_counter
@@ -89,7 +89,7 @@ class Processor:
                         volume = counter - last
                 cell.last_counter = counter
             state = DOWN if avail == 0 else UP  # R4
-            cell.series[slot] = (state, int(volume), prb, avail, users)
+            cell.series[slot] = (state, int(volume), prb, avail, users, counter, seq)
             self._observe(avail, prb)
         cell.done_upto = upto
 

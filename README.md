@@ -1,4 +1,4 @@
-Receipt: PASTE-YOUR-RECEIPT-HERE
+Receipt:DGP1.eyJ2IjoxLCJyIjoiMjMyMTQ2IiwibiI6Ikdpc2VsbGUgR2VvcmdlIFNhbGRhbmhhIiwicyI6MTc5NzIyNjgxODg3MSwiYSI6eyJhMSI6IjI3MzE3MyIsImEyIjoiNjkxOTIuMjUiLCJhMyI6IjE2IiwiYTQiOiI0Mi4wOCIsImE1IjoiTUg1OTk1LTEsTUg2MzU2LTMsTUg1MjExLTMsTUg4MTE0LTEsTUg0Nzk2LTIsTUgzMTE3LTMiLCJhNiI6IjY5MTk1LjA4MyIsImE3IjoiMTQifSwidCI6eyJhMSI6WzIzNDg3MDIsMjM1MzAzMl0sImEyIjpbMjM1OTM1MSwyMzY1MDI0XSwiYTMiOlsyMzY5NTU4LDIzNjk3NjVdLCJhNCI6WzIzNzMwODEsMjM3NTI3M10sImE1IjpbMjM5NDExNSwyMzk0MTE1XSwiYTYiOls1NDU0NTQ2LDU0NjUyNDFdLCJhNyI6WzU0Nzk2NzUsNTQ3OTgzNl19LCJjciI6NDcxNDc1MywiZyI6NTUyMTA2NH0.1494sz6
 
 # Network shift handover console
 
@@ -13,6 +13,7 @@ Needs Python 3.9 or newer. No packages to install.
 # 1. Put kpi_5min.csv (plus the cell and maintenance files) in data/
 #    No dataset? Make practice data:  python tools/generate_sample.py
 python -m pipeline --data data --workers 4     # process
+python -m pipeline --late data/kpi_late.csv    # add late rows, no full re-read
 python server.py                               # open http://localhost:8000
 python -m unittest                             # tests
 python tools/benchmark.py --data data          # rows/s, 1 and 4 workers
@@ -34,6 +35,9 @@ kpi_5min.csv -> reader (line by line) -> bounded queues -> N worker processes
   reduced to four values per cell per interval.
 * **Memory** grows with cells x intervals (the history the map shows), not with
   duplicates or raw text. Queues are bounded, so a fast reader cannot pile up rows.
+* **Late rows.** A full run saves `out/state.pkl`. `--late` loads it, applies R1 to
+  the late rows and recalculates traffic, so the main feed is not read again.
+* **Incidents** need 3 down intervals in a row (`min_down_intervals`).
 * **Rules.** R1 to R7 are in `pipeline/worker.py` and `pipeline/rules.py`.
 * **Units and time zones.** Maintenance times are read as India time. CHARLIE PRB
   is converted from 0-1 to 0-100, only if the data really is 0-1.
